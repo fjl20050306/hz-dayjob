@@ -1,42 +1,35 @@
-name: Rename Account
+name: Diagnose Account
 on:
   workflow_dispatch:
 jobs:
-  rename:
+  diag:
     runs-on: ubuntu-latest
     steps:
-      - name: Login and change username
+      - name: Diagnose account settings
         run: |
           JAR=/tmp/c.txt
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-          echo "=== LOGIN ==="
           B=$(curl -sS -A "$UA" -c $JAR -b $JAR https://github.com/login)
           T=$(echo "$B" | grep -o 'name="authenticity_token" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
-          echo "TOKEN_LEN=${#T}"
           curl -sS -A "$UA" -c $JAR -b $JAR -X POST https://github.com/session \
             --data-urlencode "login=fjl20050306" \
             --data-urlencode "password=${{ secrets.GH_PASSWORD }}" \
-            --data-urlencode "authenticity_token=$T" -o /tmp/s.html -w "SESSION_HTTP=%{http_code}\n"
-          curl -sS -A "$UA" -c $JAR -b $JAR -L https://github.com/fjl20050306 -o /tmp/h.html -w "HOME_HTTP=%{http_code}\n"
-          grep -q 'fjl20050306' /tmp/h.html && echo "LOGIN=OK" || echo "LOGIN=FAIL"
-          echo "=== ACCOUNT PAGE ==="
-          curl -sS -A "$UA" -c $JAR -b $JAR -L https://github.com/settings/account -o /tmp/a.html -w "ACCT_HTTP=%{http_code} SIZE=%{size_download}\n"
-          grep -o '<title>[^<]*</title>' /tmp/a.html | head -1
-          grep -oiE 'change username' /tmp/a.html | head -1
-          echo "=== FORMS ==="
-          grep -oE '<form[^>]*action="[^"]*"' /tmp/a.html | head -20
-          echo "=== RELEVANT INPUTS ==="
-          grep -oE '<input[^>]*name="[^"]*"' /tmp/a.html | grep -iE 'login|username|token' | head -20
-          echo "=== TRY RENAME ==="
-          AT=$(grep -o 'name="authenticity_token" value="[^"]*"' /tmp/a.html | head -1 | sed 's/.*value="//;s/"$//')
-          echo "AT_LEN=${#AT}"
-          if [ -n "$AT" ]; then
-            curl -sS -A "$UA" -c $JAR -b $JAR -X POST https://github.com/settings/account \
-              --data-urlencode "authenticity_token=$AT" \
-              --data-urlencode "user[login]=hangzhou-dayjob" \
-              -o /tmp/r.html -w "RENAME_HTTP=%{http_code}\n"
-            grep -o '<title>[^<]*</title>' /tmp/r.html | head -1
-          fi
-          echo "=== VERIFY ==="
-          curl -sS -A "$UA" -b $JAR -L https://github.com/hangzhou-dayjob -o /tmp/v.html -w "NEWNAME_HTTP=%{http_code}\n"
-          echo "DONE"
+            --data-urlencode "authenticity_token=$T" -o /tmp/s.html -w "SESSION=%{http_code}\n"
+          echo "=== 主页验证提示 ==="
+          curl -sS -A "$UA" -c $JAR -b $JAR -L https://github.com -o /tmp/home.html -w "HOME=%{http_code}\n"
+          grep -oiE '.{0,80}(verify|verification|unverified|check your email).{0,120}' /tmp/home.html | head -10
+          echo "=== settings首页侧栏链接 ==="
+          curl -sS -A "$UA" -c $JAR -b $JAR -L https://github.com/settings -o /tmp/settings.html -w "SETTINGS=%{http_code}\n"
+          grep -oE 'href="/settings[^"]*"' /tmp/settings.html | sort -u | head -40
+          echo "=== profile页username入口 ==="
+          curl -sS -A "$UA" -c $JAR -b $JAR -L https://github.com/settings/profile -o /tmp/prof.html -w "PROFILE=%{http_code}\n"
+          grep -oiE '.{0,60}change username.{0,100}' /tmp/prof.html | head -5
+          echo "=== 试account各种路径 ==="
+          for p in "/settings/account" "/settings/account?_=1" "/settings/profile?tab=account" "/account/settings" "/settings/account/security"; do
+            curl -sS -A "$UA" -c $JAR -b $JAR -L "https://github.com$p" -o /tmp/t.html -w "$p => %{http_code} size=%{size_download} " 
+            grep -qiE 'change username' /tmp/t.html && echo "HAS_CHANGE" || echo "no"
+          done
+          echo "=== 检查timeline/sudo ==="
+          curl -sS -A "$UA" -c $JAR -b $JAR -L https://github.com/sessions/sudo_modal -o /tmp/sudo.html -w "SUDO=%{http_code}\n"
+          grep -oE '<input[^>]*name="[^"]*"' /tmp/sudo.html | head -10
+          echo DONE
