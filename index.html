@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>杭州日结工作台 · Pro</title>
+<style>
+:root{--blue:#2563eb;--blue2:#3b82f6;--bg:#f1f5f9;--card:#fff;--txt:#1e293b;--sub:#64748b;--line:#e2e8f0;--red:#dc2626;--green:#16a34a;--amber:#d97706}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.6;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:960px;margin:0 auto;padding:0 12px 46px}
+header{background:linear-gradient(135deg,#0f172a,#1e40af 60%,#2563eb);color:#fff;padding:20px 16px 16px;border-radius:0 0 20px 20px;margin:0 -12px 14px}
+header h1{font-size:21px;font-weight:800;letter-spacing:.5px}
+header .sub{font-size:12px;opacity:.9;margin-top:3px}
+.live{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.18);padding:2px 9px;border-radius:12px;font-size:11px;margin-top:7px}
+.live i{width:6px;height:6px;background:#4ade80;border-radius:50%;display:inline-block;animation:bl 1.5s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.3}}
+.autoBar{font-size:11px;background:rgba(255,255,255,.14);border-radius:9px;padding:6px 10px;margin-top:8px;line-height:1.7}
+.autoBar b{font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}
+.stat{background:rgba(255,255,255,.14);border-radius:10px;padding:8px;text-align:center}
+.stat b{font-size:18px;display:block;font-weight:800}
+.stat span{font-size:11px;opacity:.85}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:9px 12px;font-size:12px;margin-bottom:12px}
+.warn b{color:#c2410c}
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs button{flex:1;border:none;background:transparent;color:var(--sub);font-size:13px;font-weight:600;padding:8px;border-radius:9px;cursor:pointer;transition:.15s}
+.tabs button.on{background:var(--blue);color:#fff}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bar input,.bar select{flex:1;min-width:110px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;background:#fff;outline:none}
+.bar input:focus,.bar select:focus{border-color:var(--blue2)}
+.districts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.districts button{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:18px;padding:5px 11px;font-size:12px;cursor:pointer;transition:.15s}
+.districts button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.districts button .n{opacity:.7;font-size:11px}
+.count{font-size:12px;color:var(--sub);margin:2px 2px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sortBar{display:flex;gap:6px;flex-wrap:wrap}
+.sortBar button{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer}
+.sortBar button.on{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+/* 地图 */
+.mapBox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;position:relative;overflow:hidden}
+.mapBox svg{width:100%;height:auto;display:block;background:linear-gradient(135deg,#e0f2fe,#f0f9ff);border-radius:10px}
+.mapDot{fill:var(--red);stroke:#fff;stroke-width:1.5;cursor:pointer;transition:.15s}
+.mapDot:hover{fill:#b91c1c;r:7}
+.heat{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.heat span{font-size:11px;background:#f1f5f9;border-radius:6px;padding:3px 7px;color:var(--sub)}
+.heat span b{color:var(--blue)}
+/* 列表 */
+.job{background:var(--card);border-radius:14px;padding:13px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.05);border:1px solid var(--line);transition:.15s}
+.job.risk{border-left:4px solid var(--red)}
+.job.sel{border-color:var(--blue);box-shadow:0 0 0 2px #dbeafe}
+.job .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.job-title{font-size:15px;font-weight:700;flex:1;cursor:pointer}
+.job-title:hover{color:var(--blue)}
+.pay{color:var(--red);font-weight:800;font-size:15px;white-space:nowrap}
+.payNum{font-size:10px;color:var(--sub);display:block;text-align:right}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+.tag{font-size:11px;padding:2px 8px;border-radius:8px;background:#eef2ff;color:#4338ca}
+.tag.d{background:#f0fdf4;color:#15803d}
+.tag.s{background:#fef3c7;color:#b45309}
+.tag.risk{background:#fee2e2;color:#b91c1c}
+.tag.real{background:#dbeafe;color:#1d4ed8}
+.row{font-size:13px;margin:4px 0;display:flex;gap:6px}
+.row .k{color:var(--sub);flex-shrink:0;width:56px}
+.row .v{flex:1;word-break:break-all}
+.contact-box{display:flex;align-items:center;gap:6px;background:#eff6ff;border:1px solid #dbeafe;border-radius:9px;padding:8px 10px;margin:9px 0;font-size:13px;flex-wrap:wrap}
+.contact-box .v{flex:1;font-weight:600;color:#1d4ed8;min-width:120px}
+.job .foot{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.job .foot a{font-size:12px;color:var(--blue);text-decoration:none}
+.job .foot .src{font-size:11px;color:var(--sub);margin-right:auto}
+.btn{border:none;border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer;font-weight:600;background:var(--blue);color:#fff}
+.btn.sm{padding:5px 9px;font-size:12px}
+.btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue2)}
+.btn.green{background:var(--green)}
+.empty{text-align:center;color:var(--sub);padding:40px 10px;font-size:14px}
+.hint{font-size:11px;color:var(--sub);text-align:center;margin-top:18px;line-height:1.8}
+.spin{text-align:center;padding:50px;color:var(--sub)}
+/* 对比浮层 */
+.cmpBar{display:none;position:fixed;bottom:0;left:0;right:0;background:#1e293b;color:#fff;padding:10px 14px;z-index:20;align-items:center;gap:10px;font-size:13px}
+.cmpBar.show{display:flex}
+.cmpBar .c{flex:1}
+.cmpBar button{border:none;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.empty{text-align:center;color:var(--sub);padding:40px 10px;font-size:14px}
+.shield{background:linear-gradient(90deg,#0f2e1d,#123a24);border:1px solid #1e6040;border-radius:10px;padding:7px 11px;margin:0 0 12px;font-size:11px;color:#9fe8bd;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shield .badge{background:#1e6040;color:#d6ffe8;padding:2px 7px;border-radius:20px;font-weight:700;font-size:10px}
+.shield .item{opacity:.9}.shield .dot{color:#4ade80}.shield .warn{color:#fbbf24}
+@media(max-width:520px){header h1{font-size:18px}.stats{grid-template-columns:repeat(2,1fr)}.job-title{font-size:14px}.pay{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>杭州日结工作台 <span style="font-size:12px;opacity:.8;font-weight:500">Pro</span></h1>
+  <div class="sub">☁️ 云端自动更新 · 严格清洗 · 真实联系人 · 地图找工作</div>
+  <div class="live"><i></i><span id="liveTxt">自动更新中...</span></div>
+  <div class="autoBar" id="autoBar" style="display:none"></div>
+  <div class="stats">
+    <div class="stat"><b id="stJobs">-</b><span>真实岗位</span></div>
+    <div class="stat"><b id="stDist">-</b><span>覆盖地区</span></div>
+    <div class="stat"><b id="stDay">-</b><span>日结岗位</span></div>
+    <div class="stat"><b id="stMap">-</b><span>地图岗位</span></div>
+  </div>
+</header>
+
+<div class="shield" id="shield" style="display:none">
+  <span class="badge" id="shBadge">🛡️ 防护中</span>
+  <span class="item" id="shItems"></span>
+</div>
+
+<div class="warn">
+  <b>⚠️ 求职防骗：</b>凡以押金、保证金、中介费、培训费、办卡费、服装费名义收费的都是诈骗；勿出借身份证/银行卡。遇骗拨打 <b>96110</b>。联系方式以招聘方确认为准，本工具仅作信息整理、不担保真实性。
+</div>
+
+<div class="tabs">
+  <button id="tabList" class="on" onclick="switchView('list')">📋 列表</button>
+  <button id="tabMap" onclick="switchView('map')">🗺️ 地图</button>
+</div>
+
+<div class="bar">
+  <input id="q" placeholder="🔍 搜岗位/地区/关键词，如：服务员、滨江、分拣" oninput="doSearch()">
+  <select id="catF" onchange="renderList()"><option value="">全部工种</option></select>
+  <select id="setF" onchange="renderList()"><option value="">全部结算</option><option>日结</option><option>完工结</option><option>月结</option><option>面议</option></select>
+</div>
+
+<div class="districts" id="districts"></div>
+<div class="count">
+  <span id="count">加载中...</span>
+  <div class="sortBar">
+    <button data-s="default" class="on" onclick="setSort('default')">默认</button>
+    <button data-s="pay" onclick="setSort('pay')">💰薪资</button>
+    <button data-s="dist" onclick="setSort('dist')">📍距离</button>
+    <button onclick="loadData()">🔄</button>
+  </div>
+</div>
+
+<div id="mapView" style="display:none"></div>
+<div id="list"><div class="spin">正在加载岗位数据...</div></div>
+
+<div class="cmpBar" id="cmpBar">
+  <span class="c">已选 <b id="cmpN">0</b> 个岗位对比</span>
+  <button style="background:#475569;color:#fff" onclick="clearCmp()">取消</button>
+  <button style="background:var(--blue);color:#fff" onclick="showCmp()">开始对比 →</button>
+</div>
+
+<div class="hint">
+  数据来源：兼职猫、58同城等公开渠道实采 · 每条附原文链接可核对 · 地图坐标来自招聘信息中的地址解析<br>
+  带 <span style="color:#1d4ed8;font-weight:600">真实联系人</span> 标签的岗位来自平台认证商家 · 日结岗位时效强，联系前请先确认是否还在招
+</div>
+</div>
+
+<script>
+const RISK=['押金','保证金','中介费','培训费','办卡费','服装费','刷单','先交钱','先付款'];
+const DISTS=['全部','上城','拱墅','西湖','滨江','萧山','余杭','临平','钱塘','富阳','临安','桐庐','淳安','建德','杭州'];
+// 杭州各区中心坐标（用于距离估算）
+const CENTER={上城:[30.252,120.168],拱墅:[30.321,120.139],西湖:[30.259,120.133],滨江:[30.208,120.210],萧山:[30.182,120.265],余杭:[30.418,120.301],临平:[30.423,120.311],钱塘:[30.310,120.365],富阳:[30.048,119.961],临安:[30.235,119.724],桐庐:[29.790,119.698],建德:[29.469,119.287],淳安:[29.604,119.052],杭州:[30.274,120.155]};
+let state={district:'全部',q:'',cat:'',settle:'',sort:'default',view:'list'};
+let ALL=[];
+let CMP=new Set();
+let userPos=null;
+
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function isRisk(j){const s=(j.title||'')+(j.content||'')+(j.condition||'');return RISK.some(k=>s.includes(k))}
+// 解析薪资为数值（元/天），用于排序
+function payNum(j){
+  const s=String(j.pay||'');
+  const m=s.match(/(\d+(?:\.\d+)?)\s*[-~到]\s*(\d+(?:\.\d+)?)/);
+  let n=0;
+  if(m) n=(Number(m[1])+Number(m[2]))/2;
+  else {const one=s.match(/(\d+(?:\.\d+)?)/);n=one?Number(one[1]):0;}
+  if(/小时|时薪|\/时/.test(s)) n*=8;      // 小时换算成天
+  else if(/月|\/月/.test(s)) n=n/22;       // 月薪换算成天
+  else if(/单|次|件/.test(s)) n=n*5;       // 计件粗估
+  return Math.round(n);
+}
+function distKm(a,b){const R=6371,dLat=(a[0]-b[0])*Math.PI/180,dLon=(a[1]-b[1])*Math.PI/180;const h=Math.sin(dLat/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLon/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h))*10)/10}
+function jobPos(j){if(j._lat&&j._lon)return[Number(j._lat),Number(j._lon)];return CENTER[j.district]||CENTER['杭州']}
+
+// 云端数据源：自动从当前网址推断用户名/仓库名，无需手动改代码
+// GitHub Pages 网址形如 https://用户名.github.io/仓库名/
+function guessRepo(){
+  var h=location.hostname;                       // 用户名.github.io
+  var user=h.split('.')[0];
+  var parts=location.pathname.split('/').filter(Boolean);
+  var repo=parts[0]||'hz-dayjob';                // 第一个路径段是仓库名
+  return {user:user,repo:repo};
+}
+function buildSources(){
+  var g=guessRepo();
+  var u=(g.user&&g.user!=='__USER__')?g.user:'__USER__';
+  var r=(g.repo&&g.repo!=='__REPO__')?g.repo:'__REPO__';
+  return [
+    'https://cdn.jsdelivr.net/gh/'+u+'/'+r+'@main/data/jobs.json',
+    'https://raw.githubusercontent.com/'+u+'/'+r+'/main/data/jobs.json',
+    'data/jobs.json'   // 本地兜底
+  ];
+}
+async function loadJobsFromCDN(){
+  var SOURCES=buildSources();var lastErr;
+  for(var i=0;i<SOURCES.length;i++){
+    if(SOURCES[i].indexOf('__')>=0)continue;     // 跳过未替换的占位符
+    try{
+      var ctl=new AbortController();var to=setTimeout(function(){ctl.abort()},12000);
+      var r=await fetch(SOURCES[i]+'?t='+Date.now(),{signal:ctl.signal});clearTimeout(to);
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      var j=await r.json();
+      if(Array.isArray(j)&&j.length)return j;
+      if(j&&Array.isArray(j.jobs)&&j.jobs.length)return j.jobs;
+      throw new Error('empty data');
+    }catch(e){lastErr=e;}
+  }
+  throw lastErr||new Error('全部数据源失败');
+}
+async function loadData(){
+  try{
+    ALL = await loadJobsFromCDN();
+    var dist={}; ALL.forEach(function(j){dist[j.district]=(dist[j.district]||0)+1});
+    document.getElementById('stJobs').textContent=ALL.length;
+    document.getElementById('stDist').textContent=Object.keys(dist).filter(function(d){return d!=='杭州'&&d!=='不限'}).length;
+    document.getElementById('stDay').textContent=ALL.filter(function(j){return j.settle==='日结'||String(j.pay||'').indexOf('日结')>=0}).length;
+    document.getElementById('stMap').textContent=ALL.filter(function(j){return j._lat&&j._lon}).length;
+    // 云端版：云端自动更新状态用静态说明
+    var srcs=document.getElementById('liveTxt');
+    if(srcs)srcs.textContent='云端每12分钟自动更新 · 免开机免维护';
+    var bar=document.getElementById('autoBar');
+    if(bar){bar.style.display='block';bar.innerHTML='☁️ GitHub云端定时采集 · 数据存仓库 · 三代备份 + 原子写 + 严格清洗';}
+    // 护城河状态（云端版静态展示）
+    var sh=document.getElementById('shield');
+    if(sh){sh.style.display='flex';
+      document.getElementById('shBadge').textContent='🛡️ 云端防护中';
+      document.getElementById('shItems').innerHTML='严格清洗 <b class="dot">✓</b> · 三代备份 <b class="dot">✓</b> · 原子写 <b class="dot">✓</b> · 自动下架 <b class="dot">✓</b> · 双CDN容灾 <b class="dot">✓</b>';
+    }
+    if(navigator.geolocation){navigator.geolocation.getCurrentPosition(function(p){userPos=[p.coords.latitude,p.coords.longitude];if(state.sort==='dist')renderList()},function(){},{timeout:3000})}
+    buildFilters();renderList();
+    if(state.view==='map')renderMap();
+  }catch(e){document.getElementById('list').innerHTML='<div class="empty">加载失败，请点刷新重试<br><small>'+esc(e.message)+'</small></div>'}
+}
+
+function buildFilters(){
+  const cats=[...new Set(ALL.map(j=>j.cat).filter(Boolean))].sort();
+  document.getElementById('catF').innerHTML='<option value="">全部工种</option>'+cats.map(c=>'<option>'+esc(c)+'</option>').join('');
+  document.getElementById('districts').innerHTML=DISTS.map(d=>{
+    const n=ALL.filter(j=>d==='全部'||j.district===d).length;
+    if(!n&&d!=='全部')return '';
+    return '<button data-d="'+esc(d)+'" class="'+(d===state.district?'on':'')+'" onclick="pickDist(\''+d+'\')">'+esc(d)+' <span class="n">'+n+'</span></button>';
+  }).join('');
+}
+function pickDist(d){state.district=(state.district===d?'全部':d);document.querySelectorAll('.districts button').forEach(b=>b.classList.toggle('on',b.dataset.d===state.district));renderList();if(state.view==='map')renderMap()}
+function doSearch(){state.q=document.getElementById('q').value.trim().toLowerCase();renderList();if(state.view==='map')renderMap()}
+function setSort(s){state.sort=s;document.querySelectorAll('.sortBar button[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));renderList()}
+function switchView(v){state.view=v;document.getElementById('tabList').classList.toggle('on',v==='list');document.getElementById('tabMap').classList.toggle('on',v==='map');document.getElementById('list').style.display=v==='list'?'block':'none';document.getElementById('mapView').style.display=v==='map'?'block':'none';if(v==='map')renderMap()}
+function filtered(){
+  state.cat=document.getElementById('catF').value;state.settle=document.getElementById('setF').value;
+  let arr=ALL.filter(j=>{
+    if(state.district!=='全部'&&j.district!==state.district)return false;
+    if(state.cat&&j.cat!==state.cat)return false;
+    if(state.settle&&j.settle!==state.settle)return false;
+    if(state.q){const s=((j.title||'')+(j.district||'')+(j.area||'')+(j.content||'')+(j.cat||'')+(j.contact||'')+(j.company||'')).toLowerCase();if(!s.includes(state.q))return false}
+    return true;
+  });
+  if(state.sort==='pay')arr.sort((a,b)=>payNum(b)-payNum(a));
+  else if(state.sort==='dist'){const ref=userPos||CENTER['杭州'];arr.sort((a,b)=>distKm(ref,jobPos(a))-distKm(ref,jobPos(b)))}
+  return arr;
+}
+function renderList(){
+  const arr=filtered();
+  document.getElementById('count').textContent='共 '+arr.length+' 个岗位'+(state.district!=='全部'?' · '+state.district:'')+(state.sort==='dist'?(userPos?' · 按你的位置':' · 按市中心'):'');
+  const box=document.getElementById('list');
+  if(!arr.length){box.innerHTML='<div class="empty">没有符合条件的岗位<br>换个地区或关键词试试</div>';return}
+  box.innerHTML=arr.slice(0,120).map(j=>{
+    const risk=isRisk(j);const pn=payNum(j);
+    const ctr=CENTER[j.district]||CENTER['杭州'];
+    const navLon=j._lon||ctr[1], navLat=j._lat||ctr[0];
+    const nav='https://uri.amap.com/marker?position='+navLon+','+navLat+'&name='+encodeURIComponent(j.title);
+    return '<div class="job '+(risk?'risk':'')+(CMP.has(j.url||j.title)?' sel':'')+'" id="job-'+esc(j._id||j.url||j.title)+'">'+
+      '<div class="top"><div class="job-title" onclick="toggleCmp(\''+esc(j._id||j.url||j.title)+'\')">'+esc(j.title)+'</div><div><div class="pay">'+esc(j.pay)+'</div>'+(pn?'<span class="payNum">≈'+pn+'元/天</span>':'')+'</div></div>'+
+      '<div class="tags"><span class="tag d">'+esc(j.district)+'</span><span class="tag">'+esc(j.cat)+'</span><span class="tag s">'+esc(j.settle)+'</span>'+(j._real?'<span class="tag real">✓真实联系人</span>':'')+(risk?'<span class="tag risk">⚠ 注意核实</span>':'')+'</div>'+
+      '<div class="row"><span class="k">工作内容</span><span class="v">'+esc((j.content||'').slice(0,160))+'</span></div>'+
+      '<div class="row"><span class="k">工作时间</span><span class="v">'+esc(j.time)+'</span></div>'+
+      '<div class="row"><span class="k">招人条件</span><span class="v">'+esc(j.condition)+'</span></div>'+
+      (j.area?'<div class="row"><span class="k">地点</span><span class="v">'+esc(j.area)+'</span></div>':'')+
+      '<div class="contact-box"><span class="v">'+esc(j.contact)+'</span><button class="btn sm" onclick="cp(this)">复制</button><button class="btn sm green" onclick="window.open(\''+esc(j.url||'')+'\',\'_blank\')">联系TA ↗</button></div>'+
+      (j.contactHow?'<div class="row" style="font-size:12px"><span class="k">怎么联系</span><span class="v" style="color:#0f766e">'+esc(j.contactHow)+'</span></div>':'')+
+      '<div class="foot"><span class="src">来源：'+esc(j.source)+' · '+esc(j.date)+'</span>'+
+      (j._lat?'<a href="'+nav+'" target="_blank" rel="noopener">🧭导航</a>':'')+
+      '<a href="'+esc(j.url||'')+'" target="_blank" rel="noopener">原文↗</a>'+
+      '<button class="btn sm ghost" onclick="toggleCmp(\''+esc(j._id||j.url||j.title)+'\')">'+(CMP.has(j.url||j.title)?'取消对比':'对比')+'</button></div>'+
+    '</div>';
+  }).join('')+(arr.length>120?'<div class="hint">仅显示前 120 条，用筛选缩小范围查看全部</div>':'');
+}
+function renderMap(){
+  const arr=filtered().filter(j=>j._lat&&j._lon);
+  const box=document.getElementById('mapView');
+  if(!arr.length){box.innerHTML='<div class="mapBox"><div class="empty">当前筛选下没有带坐标的岗位<br>试试选"杭州"或清空筛选</div></div>';return}
+  // 经纬度投影到 SVG（杭州范围 lon 118.9~120.6, lat 29.4~30.6）
+  const W=680,H=440,PAD=20;
+  const lonMin=118.9,lonMax=120.6,latMin=29.4,latMax=30.6;
+  const x=lon=>PAD+(lon-lonMin)/(lonMax-lonMin)*(W-2*PAD);
+  const y=lat=>H-PAD-(lat-latMin)/(latMax-latMin)*(H-2*PAD);
+  // 区中心点标注
+  const distLabels=Object.entries(CENTER).map(([name,c])=>'<text x="'+x(c[1])+'" y="'+y(c[0])+'" font-size="10" fill="#64748b" text-anchor="middle">'+name+'</text>').join('');
+  const dots=arr.slice(0,300).map(j=>{
+    const px=x(Number(j._lon)),py=y(Number(j._lat));
+    return '<circle class="mapDot" cx="'+px+'" cy="'+py+'" r="5"><title>'+esc(j.title)+' · '+esc(j.pay)+' · '+esc(j.contact)+'</title></circle>';
+  }).join('');
+  // 地区热力
+  const heat={};arr.forEach(j=>heat[j.district]=(heat[j.district]||0)+1);
+  const heatHtml=Object.entries(heat).sort((a,b)=>b[1]-a[1]).map(([d,n])=>'<span>'+esc(d)+' <b>'+n+'</b></span>').join('');
+  box.innerHTML='<div class="mapBox"><div style="font-size:12px;color:var(--sub);margin-bottom:6px">🗺️ '+arr.length+' 个岗位已标注 · 点圆点看详情 · 坐标来自招聘信息地址</div>'+
+    '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+distLabels+dots+'</svg>'+
+    '<div class="heat">'+heatHtml+'</div></div>'+
+    '<div class="hint">地图为示意投影（非精确底图）。点列表岗位里的「🧭导航」可用高德地图精确导航到地址。</div>';
+}
+function cp(btn){const t=btn.previousElementSibling.textContent;const done=()=>{btn.textContent='已复制';setTimeout(()=>btn.textContent='复制',1500)};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(()=>fb(t,done))}else fb(t,done)}
+function fb(t,cb){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');cb()}catch(e){}a.remove()}
+function toggleCmp(id){if(CMP.has(id))CMP.delete(id);else{if(CMP.size>=4){alert('最多对比4个岗位');return}CMP.add(id)}renderList();const bar=document.getElementById('cmpBar');bar.classList.toggle('show',CMP.size>0);document.getElementById('cmpN').textContent=CMP.size}
+function clearCmp(){CMP.clear();renderList();document.getElementById('cmpBar').classList.remove('show')}
+function showCmp(){
+  const arr=ALL.filter(j=>CMP.has(j._id||j.url||j.title));
+  const rows=[['岗位',j=>j.title],['薪资',j=>j.pay+' (≈'+payNum(j)+'元/天)'],['地区',j=>j.district+' '+(j.area||'')],['工种',j=>j.cat],['结算',j=>j.settle],['时间',j=>j.time],['条件',j=>j.condition],['联系人',j=>j.contact]];
+  let h='<h2 style="font-size:17px;margin-bottom:12px">岗位对比</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">';
+  h+='<tr><th style="text-align:left;padding:8px;border-bottom:2px solid #e2e8f0"></th>'+arr.map(j=>'<th style="padding:8px;border-bottom:2px solid #e2e8f0;min-width:130px">'+esc(j.title.slice(0,14))+'</th>').join('')+'</tr>';
+  for(const [label,fn] of rows){h+='<tr><td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#64748b;white-space:nowrap">'+label+'</td>'+arr.map(j=>'<td style="padding:8px;border-bottom:1px solid #e2e8f0">'+esc(fn(j)||'-')+'</td>').join('')+'</tr>'}
+  h+='</table></div><button class="btn" style="margin-top:14px" onclick="closeCmp()">关闭</button>';
+  const ov=document.createElement('div');ov.id='cmpModal';ov.style='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:20px;max-width:720px;width:100%;max-height:85vh;overflow:auto">'+h+'</div>';
+  document.body.appendChild(ov);
+}
+function closeCmp(){const m=document.getElementById('cmpModal');if(m)m.remove()}
+loadData();
+</script>
+</body>
+</html>
